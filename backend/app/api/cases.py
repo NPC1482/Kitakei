@@ -22,7 +22,7 @@ from fastapi.responses import FileResponse
 
 from ..deps import get_store, settings_dep
 from ..intake import IntakeError
-from ..models import Case, CaseSummary, CaseUpdate, Drawing, HouseType
+from ..models import BaseModel, Case, CaseSummary, CaseUpdate, Drawing, HouseType
 from ..pipeline import build_case, reprocess
 from ..settings import Settings
 from ..storage import CaseNotFound, CaseStore
@@ -124,7 +124,14 @@ def reprocess_case(case_id: str, store: CaseStore = Depends(get_store)):
     return reprocess(store, _load(store, case_id))
 
 
-@router.delete("/{case_id}")
+class DeleteResult(BaseModel):
+    id: str
+    deleted: bool
+    hard: bool
+    moved_to: Optional[str] = None
+
+
+@router.delete("/{case_id}", response_model=DeleteResult)
 def delete_case(case_id: str, hard: bool = False, store: CaseStore = Depends(get_store)):
     _load(store, case_id)
     moved = store.delete(case_id, hard=hard)

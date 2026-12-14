@@ -2,10 +2,14 @@ __pycache__/
 *.pyc
 .venv/
 node_modules/
-dist/
+# app đã đóng gói (build_app.bat → dist\Ukitake); frontend/dist thì GIỮ vì app dùng khi máy không có Node
+/dist/
 # dữ liệu khách và file xuất: không đưa lên git
 data/
 out/
 *.zip
 *.pdf
 *.xlsm
+*.egg-info/
+build/
+.venv-build/

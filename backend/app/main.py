@@ -8,8 +8,9 @@ from __future__ import annotations
 from typing import Optional
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from . import __version__
 from .api import ROUTERS
@@ -21,7 +22,7 @@ from .storage import CaseStore
 def create_app(settings: Optional[Settings] = None) -> FastAPI:
     settings = settings or get_settings()
     app = FastAPI(
-        title="KITAKEI 図面拾い出し",
+        title="Ukitake — KITAKEI 図面拾い出し",
         version=__version__,
         description="Nhận ZIP bản vẽ → hồ sơ đã phân loại (case.json) → bóc tách khối lượng.",
     )
@@ -38,6 +39,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     @app.exception_handler(AppError)
     async def app_error(_: Request, exc: AppError):
+        # lỗi nghiệp vụ của người 2 (services/) → JSON có mã để giao diện hiển thị
         return JSONResponse(status_code=exc.status, content={"code": exc.code, "detail": exc.message})
 
     for router in ROUTERS:
@@ -47,7 +49,31 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     def health():
         return {"status": "ok", "version": __version__, "data_root": str(settings.data_root)}
 
+    _mount_frontend(app, settings)
     return app
+
+
+def _mount_frontend(app: FastAPI, settings: Settings) -> None:
+    """Phục vụ giao diện đã build (npm run build → frontend/dist) để chỉ cần chạy một server.
+
+    Khi phát triển giao diện thì dùng `npm run dev` (cổng 5173, proxy /api về đây) thay vì bản build.
+    """
+    dist = settings.frontend_dist
+    index = dist / "index.html"
+    if not index.is_file():
+        return
+    if (dist / "assets").is_dir():
+        app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str):
+        # /api/... không khớp route nào → 404 JSON như bình thường, không trả trang giao diện
+        if path.startswith("api/") or path == "api":
+            return JSONResponse(status_code=404, content={"detail": "Not Found"})
+        f = (dist / path).resolve()
+        if path and f.is_file() and dist.resolve() in f.parents:
+            return FileResponse(f)
+        return FileResponse(index)   # đường dẫn của React Router (/cases/…) → index.html
 
 
 app = create_app()

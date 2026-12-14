@@ -1,0 +1,12 @@
+{
+  "project_name": "GraceKIS-Kさいたま市浦和区領家22-1",
+  "_ghi_chu": "Novopan: tự đọc 金物位置図 (khớp đếm tay). Mirafoam: 仕様書② UB設置階=2階. underfloor: 求積図 1F 45.50, 車庫 11.69, A3 5.04 (giả định ポーチ+玄関土間); layout_sheets 35 là SỐ GIẢ ĐỊNH — phải đếm 割付 trên 基礎伏図.",
+  "items": {
+    "novopan_1f": { "spans_mm": [682.5, 682.5, 805, 910, 682.5, 805, 805, 805, 682.5, 682.5, 805, 682.5, 805, 910] },
+    "novopan_2f": { "spans_mm": [682.5, 682.5, 805, 682.5, 805, 682.5] },
+    "novopan_3f": { "spans_mm": [805, 805, 910, 910] },
+    "mirafoam": { "lengths_mm": [] },
+    "underfloor": { "floor_area_m2": 45.50, "excluded_m2": [11.69, 5.04], "layout_sheets": 35 }
+  },
+  "zero_reasons": { "mirafoam": "UB設置階 = 2階 → 1階にUBなし" }
+}

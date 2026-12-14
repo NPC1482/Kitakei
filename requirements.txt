@@ -1,0 +1,3 @@
+# Cài một lần cho cả dự án:   pip install -r requirements.txt
+-e ./core
+-e ./backend[test]

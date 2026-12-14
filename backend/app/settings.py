@@ -26,6 +26,16 @@ class Settings:
     max_unzipped_mb: int = field(default_factory=lambda: int(_env("MAX_UNZIPPED_MB", "1500")))
     max_files: int = field(default_factory=lambda: int(_env("MAX_FILES", "500")))
 
+    # Mẫu Excel (người 2): backend/assets/template/ケイアイスター不動産 積算.xlsx
+    template_path: Path = field(default_factory=lambda: Path(_env(
+        "TEMPLATE", str(Path(__file__).resolve().parent.parent / "assets" / "template" / "ケイアイスター不動産 積算.xlsx")
+    )))
+
+    # Giao diện đã build (frontend/dist). Có thư mục này thì backend phục vụ luôn giao diện ở "/".
+    frontend_dist: Path = field(default_factory=lambda: Path(_env(
+        "FRONTEND_DIST", str(Path(__file__).resolve().parents[2] / "frontend" / "dist")
+    )))
+
     # Ảnh trang PDF
     render_dpi: int = field(default_factory=lambda: int(_env("RENDER_DPI", "110")))
     render_dpi_max: int = field(default_factory=lambda: int(_env("RENDER_DPI_MAX", "300")))

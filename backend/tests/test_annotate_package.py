@@ -109,5 +109,50 @@ class Package(unittest.TestCase):
             write_eml(d, z, eml)
 
 
+@unittest.skipUnless(HAVE_PDF, "thiếu pymupdf")
+class FinishApi(unittest.TestCase):
+    """POST /annotate và /package qua API, trên hồ sơ giả lập (nhà riêng)."""
+
+    def setUp(self):
+        from fastapi.testclient import TestClient
+        from app.main import create_app
+        from app.settings import Settings
+        from tests._fixtures import kodate_set, make_zip as zip_of
+        self.tmp = Path(tempfile.mkdtemp())
+        self.c = TestClient(create_app(Settings(data_root=self.tmp / "data")))
+        z = zip_of(self.tmp / "a.zip", kodate_set(self.tmp / "src"))
+        with open(z, "rb") as f:
+            self.cid = self.c.post("/api/cases", files={"file": ("a.zip", f, "application/zip")}).json()["id"]
+        self.c.post(f"/api/cases/{self.cid}/takeoff")
+        self.base = f"/api/cases/{self.cid}"
+
+    def test_annotate_then_package_blocked_then_ok(self):
+        t = f"{self.base}/takeoff"
+        did = self.c.get(f"{self.base}/drawings").json()[0]["id"]
+        r = self.c.post(f"{self.base}/annotate", json={"key": "novopan_1f", "drawing_id": did})
+        self.assertEqual((r.status_code, r.json()["code"]), (409, "no_formula"))
+        self.c.put(f"{t}/items/novopan_1f", json={"spans_mm": [1365, 1365, 910]})
+        r = self.c.post(f"{self.base}/annotate", json={"key": "novopan_1f", "drawing_id": did,
+                                                       "marks": [{"kind": "circle", "x": 200, "y": 200, "w": 12}]})
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(len(list(self.tmp.glob("data/*/*/" + r.json()["file"]))), 1)
+
+        pk = {"requester": "a@kitakei.co.jp", "thread_addresses": ["b@kitakei.co.jp"]}
+        self.assertEqual(self.c.post(f"{self.base}/package", json=pk).json()["code"], "not_exported")
+        self.c.put(f"{t}/items/novopan_2f", json={"spans_mm": [910]})
+        self.c.put(f"{t}/items/mirafoam", json={"lengths_mm": [1820]})
+        self.c.put(f"{t}/items/underfloor", json={"floor_area_m2": 56.31, "excluded_m2": [], "layout_sheets": 68})
+        for k in ("novopan_1f", "novopan_2f", "mirafoam", "underfloor"):
+            self.c.post(f"{t}/items/{k}/confirm", json={"worker": "Test"})
+        self.assertEqual(self.c.post(f"{t}/export").status_code, 200)
+        bad = self.c.post(f"{self.base}/package", json={**pk, "thread_addresses": ["x@gmail.com"]})
+        self.assertEqual((bad.status_code, bad.json()["code"]), (409, "external_recipient"))
+        self.assertEqual(list(self.tmp.glob("data/*/*/package/*")), [])
+        ok = self.c.post(f"{self.base}/package", json=pk)
+        self.assertEqual(ok.status_code, 200, ok.text)
+        self.assertFalse(ok.json()["sent"])
+        self.assertEqual({p.suffix for p in self.tmp.glob("data/*/*/package/*")}, {".zip", ".eml"})
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -24,7 +24,10 @@ AREA_PRIORITY = ("kyuseki", "heimen", "isho", "haichi")   # 求積図 thắng kh
 
 
 def today(settings: Settings) -> date:
-    return datetime.now(ZoneInfo(settings.timezone)).date()
+    try:
+        return datetime.now(ZoneInfo(settings.timezone)).date()
+    except Exception:   # Windows thiếu gói tzdata → dùng giờ máy, không làm hỏng việc nhận hồ sơ
+        return datetime.now().date()
 
 
 def _scan_drawings(case_dir: Path, files: list[Path]) -> tuple[list[Drawing], list[str], dict[str, T.DrawingText], list[str]]:

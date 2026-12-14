@@ -10,7 +10,13 @@ from datetime import date, datetime
 from enum import Enum
 from typing import Any, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel as _PydanticModel, ConfigDict, Field
+
+
+class BaseModel(_PydanticModel):
+    # Trong phản hồi API, trường có giá trị mặc định luôn có mặt → OpenAPI ghi là bắt buộc,
+    # frontend (TypeScript sinh tự động) không phải kiểm tra undefined.
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
 
 SCHEMA_VERSION = 1
 
