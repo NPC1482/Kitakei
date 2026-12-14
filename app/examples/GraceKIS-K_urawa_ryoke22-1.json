@@ -1,0 +1,22 @@
+{
+  "project_name": "GraceKIS-Kさいたま市浦和区領家22-1",
+  "_nguon": {
+    "novopan": "Tự đọc từ 20251205新規金物位置図 (python -m kitakei_calc.pdf_novopan) — 1F 14, 2F 6, 3F 4 ký hiệu ▽",
+    "mirafoam": "仕様書②: UB設置階 = 2階 → không có Mirafoam",
+    "underfloor": "求積図: 1F 45.50 m², 車庫 11.69 m², A3 = 2.275×2.215 = 5.04 m² (giả định = ポーチ + 玄関土間, theo cao độ −435/−275/−115/−80 trên 基礎伏図; cần xác nhận bằng 平面詳細図). 仕様書②: 断熱材メーカー = ﾏｸﾞｲｿﾞﾍﾞｰﾙ"
+  },
+  "novopan": {
+    "1階": [682.5, 682.5, 805, 910, 682.5, 805, 805, 805, 682.5, 682.5, 805, 682.5, 805, 910],
+    "2階": [682.5, 682.5, 805, 682.5, 805, 682.5],
+    "3階": [805, 805, 910, 910]
+  },
+  "mirafoam": { "has_ub_on_1f": false, "lengths": [] },
+  "underfloor": {
+    "floor_area_1f": 45.50,
+    "excluded": {
+      "車庫 (求積図)": 11.69,
+      "A3 ポーチ+玄関土間 (giả định)": 5.04
+    },
+    "products": ["mag_isover"]
+  }
+}
