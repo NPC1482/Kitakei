@@ -251,7 +251,7 @@ def extract_sash_codes(dt: DrawingText, drawing_id: str) -> list[SashCode]:
 
     Lọc bằng kích thước hợp lý; vẫn cần người làm đối chiếu (số khác 5 chữ số có thể lọt vào).
     """
-    from kitakei_calc.apartment import parse_sash_code
+    from takeoff import parse_sash_code
 
     out = []
     for p in dt.pages:

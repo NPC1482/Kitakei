@@ -1,8 +1,19 @@
 [project]
 name = "ukitake-backend"
-version = "0.1.0"
+version = "0.2.0"
 requires-python = ">=3.10"
-dependencies = ["openpyxl>=3.1", "takeoff"]   # fastapi, uvicorn: người 1 thêm khi dựng API
+dependencies = [
+    "fastapi>=0.110", "uvicorn>=0.29", "pydantic>=2", "python-multipart",
+    "pymupdf", "openpyxl>=3.1", "tzdata",      # tzdata: Windows không có sẵn múi giờ Asia/Ho_Chi_Minh
+    "takeoff",                                  # core/ — pip install -e ../core
+]
+
+[project.optional-dependencies]
+dev = ["httpx"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["app*"]

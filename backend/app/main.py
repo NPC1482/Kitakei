@@ -7,11 +7,13 @@ from __future__ import annotations
 
 from typing import Optional
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import __version__
 from .api import ROUTERS
+from .errors import AppError
 from .settings import Settings, get_settings
 from .storage import CaseStore
 
@@ -33,6 +35,10 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             allow_methods=["*"],
             allow_headers=["*"],
         )
+
+    @app.exception_handler(AppError)
+    async def app_error(_: Request, exc: AppError):
+        return JSONResponse(status_code=exc.status, content={"code": exc.code, "detail": exc.message})
 
     for router in ROUTERS:
         app.include_router(router)

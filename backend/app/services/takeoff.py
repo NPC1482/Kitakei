@@ -5,6 +5,7 @@ case.json. Người làm luôn là người xác nhận — công cụ chỉ tí
 """
 from __future__ import annotations
 
+import json
 from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timezone
 from typing import Any, Callable, Mapping, Optional
@@ -199,9 +200,10 @@ class Takeoff:
 
     # lưu / nạp (người 1 gọi để ghi case.json)
     def to_dict(self) -> dict[str, Any]:
-        return {"building": self.building, "floors": self.floors,
+        data = {"building": self.building, "floors": self.floors,
                 "items": {k: {**asdict(s), "result": asdict(s.result) if s.result else None}
                           for k, s in self.items.items()}}
+        return json.loads(json.dumps(data))      # khóa số (vd 810.0) → chuỗi, an toàn để lưu case.json
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any], **kw) -> "Takeoff":
