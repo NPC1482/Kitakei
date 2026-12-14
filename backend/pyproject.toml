@@ -1,0 +1,8 @@
+[project]
+name = "ukitake-backend"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["openpyxl>=3.1", "takeoff"]   # fastapi, uvicorn: người 1 thêm khi dựng API
+
+[tool.setuptools.packages.find]
+include = ["app*"]

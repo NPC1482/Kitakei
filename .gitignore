@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+dist/
+# dữ liệu khách và file xuất: không đưa lên git
+data/
+out/
+*.zip
+*.pdf
+*.xlsm
+# thư mục dữ liệu mẫu theo ngày (MMDD), vd 0105/
+[0-9][0-9][0-9][0-9]/
