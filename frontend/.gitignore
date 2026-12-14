@@ -1,0 +1,3 @@
+node_modules/
+# dist/ được GIỮ trong git: run_server.bat và build_app.bat dùng nó khi máy không có Node
+*.local

@@ -1,0 +1,20 @@
+[project]
+name = "ukitake-backend"
+version = "0.2.0"
+requires-python = ">=3.10"
+dependencies = [
+    "takeoff",                 # ../core (pip install -e ../core)
+    "openpyxl>=3.1",           # người 2: excel_writer
+    "fastapi>=0.110",          # người 1: API
+    "uvicorn[standard]>=0.29",
+    "python-multipart>=0.0.9", # tải file lên
+    "pydantic>=2.6",
+    "pymupdf>=1.24",           # đọc chữ / ký hiệu trong PDF, ảnh trang
+    "tzdata",                  # Windows không có sẵn dữ liệu múi giờ cho zoneinfo
+]
+
+[project.optional-dependencies]
+test = ["httpx>=0.27"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]

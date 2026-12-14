@@ -1,0 +1,20 @@
+{
+  "project_name": "新築アパート見積り依頼 越谷市東大沢アパート2-1",
+  "_ghi_chu": "Số liệu theo ví dụ trong 手順書 (tr.41-63).",
+  "items": {
+    "novopan_1f": { "spans_mm": [1365, 1365, 910] },
+    "novopan_2f": { "spans_mm": [1010, 1010] },
+    "novopan_3f": { "spans_mm": [910, 910] },
+    "akw50": { "ub_per_floor": [3, 3, 4] },
+    "br75": { "perimeter_mm": 63250, "apartments": 10, "cap_lengths_mm": [8325.5, 16375, 12610.5], "cap_locations": 18 },
+    "la": {
+      "cap_lengths_mm": [8325.5, 16375, 12610.5], "cap_locations": 18,
+      "sashes": [
+        { "code": "15013", "qty": 1 }, { "code": "02609", "qty": 2 }, { "code": "15013", "qty": 2 },
+        { "code": "11911", "qty": 2 }, { "code": "03603", "qty": 3 }, { "code": "11911", "qty": 2 },
+        { "code": "03603", "qty": 3 }, { "code": "16520", "qty": 3 }, { "code": "08020", "qty": 1, "main_entrance": true }
+      ]
+    },
+    "plastic_posts": { "rooms": [[1365, 1592.5], [1365, 1365], [1365, 1592.5]] }
+  }
+}
