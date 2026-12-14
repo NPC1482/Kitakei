@@ -170,8 +170,8 @@ def value_below(spans: list[Span], label: Span, max_gap: float = 30) -> Optional
 
 # key → regex nhãn (đã norm). Nhóm 1 (nếu có) = tầng.
 _AREA_LABELS = [
-    ("floor_{}", re.compile(r"^([1-3])\s*(?:F|階)\s*床面積")),
-    ("building_area", re.compile(r"^建築面積")),
+    ("floor_{}", re.compile(r"^([1-3])\s*(?:F|階)\s*床面積(?!求積図|表)")),   # bỏ tiêu đề 「1階床面積求積図 S:1/100」(số 1 của tỷ lệ)
+    ("building_area", re.compile(r"^建築面積(?!求積図|表)")),
     ("total_floor_area", re.compile(r"^延べ?床面積")),
     ("garage", re.compile(r"^車庫\s*[;；:：]")),
     ("site_area", re.compile(r"^敷地面積")),

@@ -15,6 +15,7 @@ export function TakeoffPanel({ caseId, onChanged }: { caseId: string; onChanged?
   const [worker, setWorker] = useWorker();
   const [error, setError] = useState<Error | null>(null);
   const [busy, setBusy] = useState(false);
+  const [floors, setFloors] = useState<string[]>([]);   // để trống = tự đọc từ 金物位置図
 
   async function act(fn: () => Promise<unknown>) {
     setBusy(true);
@@ -38,7 +39,19 @@ export function TakeoffPanel({ caseId, onChanged }: { caseId: string; onChanged?
     return (
       <div className="pad stack">
         <p>Hồ sơ chưa có bóc tách. Hệ thống sẽ lấy loại nhà + các tầng từ 金物位置図 và tạo gợi ý đầu vào.</p>
-        <button className="primary" disabled={busy} onClick={() => act(() => api.createTakeoff(caseId))}>
+        <div className="row wrap">
+          <span>Tầng của nhà:</span>
+          {["1f", "2f", "3f"].map((f) => (
+            <label key={f} className="row">
+              <input type="checkbox" checked={floors.includes(f)}
+                onChange={(e) => setFloors(e.target.checked ? [...floors, f].sort() : floors.filter((x) => x !== f))} />
+              {f.toUpperCase()}
+            </label>
+          ))}
+          <span className="muted">(không tick = tự đọc; nếu báo lỗi “Không xác định được các tầng” thì tick tầng rồi bấm lại)</span>
+        </div>
+        <button className="primary" disabled={busy}
+          onClick={() => act(() => api.createTakeoff(caseId, floors.length ? { floors } : {}))}>
           {busy ? "Đang đọc 金物位置図…" : "Tạo bóc tách"}
         </button>
         <ErrorBox error={error} />

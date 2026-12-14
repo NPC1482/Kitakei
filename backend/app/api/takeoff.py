@@ -139,6 +139,12 @@ def _floors_from_case(case: Case) -> list[str]:
                     floors.append(code)
         if floors and "1f" not in floors:
             floors.insert(0, "1f")
+    if not floors:                          # 金物位置図/構造図 không ghi tầng → dùng các trang 平面図 đã nhận tầng
+        for d in case.drawings_of("heimen"):
+            for p in d.pages:
+                code = FLOOR_CODE.get(p.floor or "")
+                if code and code not in floors:
+                    floors.append(code)
     order = ["1f", "2f", "3f", "ph"]
     return sorted(floors, key=order.index)
 
