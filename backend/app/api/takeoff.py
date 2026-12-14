@@ -185,11 +185,13 @@ def _hints(store: CaseStore, case: Case, building: str, detect_novopan: bool) ->
             h["mirafoam"] = {"inputs": {"lengths_mm": []},
                              "zero_reason": f"UB設置階 = {ex.ub_floor} → 1階にUBなし",
                              "note": "仕様書: UB không ở tầng 1 → không có Mirafoam."}
-        area = ex.areas.get("floor_1")
+        area = ex.areas.get("floor_1_house") or ex.areas.get("floor_1")
         if area:
             excluded = []
             notes = [f"1階床面積 {area.value} ({area.evidence.text})"]
-            if "garage" in ex.areas:
+            if "floor_1_house" in ex.areas:
+                notes.append(f"đã là phần nhà ở, không gồm 車庫 (tổng cả 車庫 {ex.areas['floor_1'].value})")
+            elif "garage" in ex.areas:
                 excluded.append(ex.areas["garage"].value)
                 notes.append(f"trừ 車庫 {ex.areas['garage'].value}")
             if "interior_1f" in ex.areas and "residential_1f" in ex.areas:

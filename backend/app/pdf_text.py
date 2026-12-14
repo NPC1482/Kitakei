@@ -186,12 +186,53 @@ _AREA_INLINE = [
 ]
 
 
+_TABLE_TITLE = re.compile(r"^(?:床面積表\s*[<＜(（]\s*([1-3])\s*階\s*[>＞)）]|(建築面積表))$")
+_TOTAL = re.compile(r"^\d+\.\d{1,2}$")             # dòng tổng ghi 2 số lẻ; các dòng chi tiết ghi 6 số lẻ
+_M2 = re.compile(r"^(\d+(?:\.\d+)?)\s*m2$")
+
+
+def _table_totals(p: PageText) -> list[tuple[str, float, str]]:
+    """Mỗi bảng 「床面積表<N階>」/「建築面積表」: tổng = số cuối cột 計(m2) ngay dưới tiêu đề (trước tiêu đề bảng kế).
+
+    Một tầng có thể có 2 bảng (không/ có 車庫) → trả về cả hai. Trả (khoá, giá trị, căn cứ)."""
+    titles = [(s, _TABLE_TITLE.match(s.text)) for s in p.spans]
+    titles = [(s, m) for s, m in titles if m and s.dir == (1.0, 0.0)]
+    out = []
+    for s, m in titles:
+        below = [t.v for t, _ in titles if t is not s and t.v > s.v and abs(t.u0 - s.u0) < 40]
+        limit = min(below, default=float("inf"))
+        col = [c for c in p.spans if c.dir == s.dir and s.v < c.v < limit and s.u0 + 20 <= c.u0 <= s.u0 + 150
+               and re.match(r"^\d+\.\d+$", c.text)]
+        if not col:
+            continue
+        last = max(col, key=lambda c: c.v)
+        if _TOTAL.match(last.text):
+            out.append((f"floor_{m.group(1)}" if m.group(1) else "building_area", float(last.text), f"{s.text} 計 {last.text}"))
+    return out
+
+
 def extract_areas(dt: DrawingText, drawing_id: str) -> dict[str, AreaValue]:
     found: dict[str, AreaValue] = {}
 
     def put(key: str, value: str, page: int, text: str):
         if key not in found:
             found[key] = AreaValue(value=float(value), evidence=Evidence(drawing_id=drawing_id, page=page, text=text))
+
+    for p in dt.pages:                 # ưu tiên các bảng 床面積表 (số đã được tổng hợp trên bản vẽ)
+        per: dict[str, list[tuple[float, str]]] = {}
+        for key, val, text in _table_totals(p):
+            per.setdefault(key, []).append((val, text))
+        for key, vals in per.items():
+            big = max(vals)
+            put(key, str(big[0]), p.page, big[1])
+            if len(vals) > 1 and min(vals)[0] < big[0]:      # tầng có 車庫: bảng nhỏ = phần nhà ở, không tính 車庫
+                put(key + "_house", str(min(vals)[0]), p.page, min(vals)[1])
+        for lab in p.spans:
+            if lab.text == "車庫面積":
+                v = next((c for c in sorted(p.spans, key=lambda c: c.u0) if c is not lab and _M2.match(c.text)
+                          and abs(c.v - lab.v) < 4 and lab.u1 - 2 <= c.u0 <= lab.u1 + 120), None)
+                if v:
+                    put("garage", _M2.match(v.text).group(1), p.page, f"車庫面積 {v.text}")
 
     for p in dt.pages:
         for s in p.spans:
